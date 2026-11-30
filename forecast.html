@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11121a">
+  <title>잔액 예측 - CashFlow</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page" id="main">
+    <div class="page-head">
+      <h1>잔액 예측</h1>
+      <div class="toolbar" style="margin:0">
+        <label class="sr" for="f-account">계좌</label>
+        <select id="f-account"></select>
+        <div class="seg" role="group" aria-label="예측 기간" id="f-period">
+          <button type="button" data-p="pay" aria-pressed="true">월급날까지</button>
+          <button type="button" data-p="30" aria-pressed="false">30일</button>
+          <button type="button" data-p="60" aria-pressed="false">60일</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="hero forecast-hero" aria-label="예상 잔액">
+      <div id="risk"></div>
+      <div class="chart" id="chart"></div>
+      <div class="strip" id="strip" style="--cols:4"></div>
+      <form class="toolbar" id="threshold-form" style="margin:16px 0 0">
+        <label for="f-threshold" class="note">위험 기준</label>
+        <input id="f-threshold" type="number" min="0" step="10000" inputmode="numeric" style="width:140px">
+        <span class="note">원보다 적어지면 알려 드려요.</span>
+      </form>
+    </section>
+
+    <div class="planner-grid">
+      <section class="planner-main">
+        <div class="head"><div><h2>날짜별 예상 잔액</h2><p class="section-note">일정을 누적해 하루하루의 남는 돈까지 계산했어요.</p></div><span class="count num" id="ev-count"></span></div>
+        <div id="calendar"></div>
+        <p class="note forecast-note">최근 90일 거래로 계산했어요. 매달 비슷한 날 비슷한 금액이 오간 거래는 그 날짜에 반영하고, 나머지 지출은 하루 평균 <b class="num" id="daily">-</b>씩 쓴다고 봤어요.</p>
+      </section>
+      <section class="accounts-rail">
+        <div class="head"><h2>계좌별 상태</h2><a class="more" href="accounts.html">계좌 관리</a></div>
+        <ul class="list" id="accounts"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/mock.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/forecast.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/pages/forecast.js"></script>
+</body>
+</html>
