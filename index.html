@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11121a">
+  <title>홈 - CashFlow</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page" id="main">
+    <div class="page-head">
+      <div><h1 id="hero-title">다음 월급까지의 돈 흐름</h1><p class="sub" id="period-note"></p></div>
+      <div class="hero-actions" style="display:flex;gap:8px">
+        <a class="btn" id="go-forecast" href="forecast.html">예측 자세히</a>
+        <a class="btn primary" id="go-record" href="transactions.html?new=1">+ 거래 기록</a>
+      </div>
+    </div>
+
+    <div class="top-grid">
+      <section class="panel" aria-labelledby="forecast-title">
+        <div class="head">
+          <h2 id="forecast-title">예상 잔액</h2>
+          <label class="sr" for="f-account">계좌</label>
+          <select class="pill" id="f-account"></select>
+        </div>
+        <div class="forecast-main">
+          <div><p class="forecast-label" id="balance-label">가장 적은 예상 잔액</p><p class="forecast-amount num" id="lowest-balance">-</p></div>
+          <div class="forecast-date"><strong id="low-date"></strong><span id="pay-days"></span></div>
+        </div>
+        <div class="chart" id="chart"></div>
+        <div class="forecast-foot"><span id="hero-detail"></span><strong class="num" id="risk-days"></strong></div>
+        <div class="strip" id="strip"></div>
+        <div id="tip"></div>
+      </section>
+
+      <section class="panel">
+        <div class="head"><h2>내 계좌</h2><a class="more" href="accounts.html">계좌 관리</a></div>
+        <div class="account-total"><p class="k">잔액 합계</p><strong class="num" id="total"></strong></div>
+        <ul class="list" id="accounts"></ul>
+        <div id="acc-summary"></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="head"><div><h2>예정된 입출금</h2><p class="section-note">월급날까지 반복 일정과 예상 잔액</p></div><a class="more" id="ev-more" href="forecast.html">잔액 예측 자세히</a></div>
+      <div id="schedule"></div>
+    </section>
+
+    <section class="panel">
+      <div class="head"><h2>최근 거래</h2><a class="more" id="tx-more" href="transactions.html">거래 내역 전체</a></div>
+      <div id="recent"></div>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/mock.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/forecast.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/pages/home.js"></script>
+</body>
+</html>
