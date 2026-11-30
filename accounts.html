@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11121a">
+  <title>사용자·계좌 - CashFlow</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page" id="main">
+    <div class="page-head">
+      <h1>사용자·계좌</h1>
+    </div>
+
+    <div class="row-half">
+      <section class="card">
+        <div class="head">
+          <h2>사용자<span class="count num" id="user-count"></span></h2>
+          <button class="btn small" id="add-user" type="button">사용자 추가</button>
+        </div>
+        <form class="toolbar" id="find-form">
+          <label class="sr" for="find-user-id">사용자 번호</label>
+          <input id="find-user-id" class="grow" type="number" min="1" inputmode="numeric" placeholder="사용자 번호로 찾기">
+          <button class="btn" type="submit">찾기</button>
+        </form>
+        <ul class="list" id="users"></ul>
+      </section>
+
+      <section class="card">
+        <div class="head">
+          <h2 id="account-title">계좌</h2>
+          <button class="btn small primary" id="add-account" type="button" disabled>계좌 추가</button>
+        </div>
+        <ul class="list" id="accounts"></ul>
+        <div class="strip" id="account-sum" style="--cols:2" hidden></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/mock.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/accounts.js"></script>
+</body>
+</html>
