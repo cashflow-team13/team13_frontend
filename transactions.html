@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11121a">
+  <title>거래 내역 - CashFlow</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page" id="main">
+    <div class="page-head">
+      <h1>거래 내역</h1>
+      <button class="btn primary" id="add-tx" type="button">거래 기록</button>
+    </div>
+
+    <section class="panel">
+      <div class="strip" id="summary" style="--cols:4"></div>
+      <form class="toolbar" id="filters" role="search">
+        <label class="sr" for="f-account">계좌</label>
+        <select id="f-account"><option value="">모든 계좌</option></select>
+        <div class="seg" role="group" aria-label="입출금 구분" id="f-type">
+          <button type="button" data-type="" aria-pressed="true">전체</button>
+          <button type="button" data-type="INCOME" aria-pressed="false">입금</button>
+          <button type="button" data-type="EXPENSE" aria-pressed="false">출금</button>
+        </div>
+        <label class="sr" for="f-month">월</label>
+        <input id="f-month" type="month">
+        <label class="sr" for="f-search">검색</label>
+        <input id="f-search" class="grow" type="search" placeholder="가게 이름이나 분류로 검색" autocomplete="off">
+      </form>
+
+      <div id="tx-list"></div>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/mock.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/transactions.js"></script>
+</body>
+</html>
