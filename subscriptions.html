@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11121a">
+  <title>구독 관리 - CashFlow</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="fill-page">
+  <main class="page" id="main">
+    <div class="page-head">
+      <div><h1>구독 관리</h1><p class="sub">정기 결제와 매달 반복되는 지출</p></div>
+      <div class="tools">
+        <label class="sr" for="f-user">사용자</label>
+        <select class="pill" id="f-user"></select>
+        <button class="btn primary" id="add-sub" type="button">+ 구독 추가</button>
+      </div>
+    </div>
+
+    <section class="panel compact-ledger">
+      <div class="forecast-main" id="summary"></div>
+      <div class="head list-head"><h2>구독 목록</h2></div>
+      <div id="subs"></div>
+    </section>
+
+    <section class="panel compact-ledger">
+      <div class="head">
+        <div><h2>반복 결제 후보</h2><p class="section-note">거래 내역에서 매달 비슷한 금액이 나간 곳을 찾았어요</p></div>
+        <label class="sr" for="f-account">계좌</label>
+        <select class="pill" id="f-account"></select>
+      </div>
+      <div id="candidates"></div>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/mock.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/subscriptions.js"></script>
+</body>
+</html>
