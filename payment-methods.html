@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11121a">
+  <title>결제수단·혜택 - CashFlow</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="fill-page">
+  <main class="page" id="main">
+    <div class="page-head">
+      <div><h1>결제수단·혜택</h1><p class="sub">내 카드와 카드별 혜택</p></div>
+      <div class="tools">
+        <label class="sr" for="f-user">사용자</label>
+        <select class="pill" id="f-user"></select>
+        <button class="btn primary" id="add-card" type="button">+ 카드 추가</button>
+      </div>
+    </div>
+
+    <div class="row-half">
+      <section class="panel">
+        <div class="head"><h2>내 카드<span class="count num" id="card-count"></span></h2></div>
+        <ul class="list" id="cards"></ul>
+      </section>
+      <section class="panel compact-ledger">
+        <div class="head"><h2 id="benefit-title">혜택</h2><button class="btn small" id="add-benefit" type="button" disabled>+ 혜택 추가</button></div>
+        <div id="benefits"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/mock.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/payment-methods.js"></script>
+</body>
+</html>
