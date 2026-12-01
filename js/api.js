@@ -181,4 +181,173 @@ const Api = {
     }
     return request("GET", `/api/subscriptions/upcoming?userId=${userId}`);
   },
+
+  // 계좌에 연결된 사용자 목록
+  async usersOf(accounts) {
+    if (CONFIG.USE_MOCK) return mockDelay(MockDB.data.users);
+    const ids = [...new Set(accounts.map((a) => a.userId))];
+    const results = await Promise.allSettled(ids.map((id) => Api.getUser(id)));
+    return results.filter((r) => r.status === "fulfilled").map((r) => r.value);
+  },
+
+  // 구독
+  async listSubscriptions(userId) {
+    if (CONFIG.USE_MOCK) return mockDelay(MockDB.data.subscriptions.filter((s) => s.userId === Number(userId)));
+    return request("GET", `/api/subscriptions?userId=${userId}`);
+  },
+  async subscriptionSummary(userId) {
+    if (CONFIG.USE_MOCK) {
+      const mine = MockDB.data.subscriptions.filter((s) => s.userId === Number(userId));
+      const monthlyTotal = mine.reduce((sum, s) => sum + (s.billingCycle === "YEARLY" ? Number(s.price) / 12 : Number(s.price)), 0);
+      return mockDelay({ userId: Number(userId), subscriptionCount: mine.length, monthlyTotal: Math.round(monthlyTotal) });
+    }
+    return request("GET", `/api/subscriptions/summary?userId=${userId}`);
+  },
+  async createSubscription(body) {
+    if (CONFIG.USE_MOCK) {
+      mockFind("users", body.userId);
+      const sub = { id: MockDB.nextId("subscriptions"), ...body, price: Number(body.price) };
+      MockDB.data.subscriptions.push(sub);
+      MockDB.save();
+      return mockDelay(sub);
+    }
+    return request("POST", "/api/subscriptions", body);
+  },
+  async updateSubscription(id, body) {
+    if (CONFIG.USE_MOCK) {
+      const sub = mockFind("subscriptions", id);
+      Object.assign(sub, { price: Number(body.price), nextPaymentDate: body.nextPaymentDate, billingCycle: body.billingCycle });
+      MockDB.save();
+      return mockDelay(sub);
+    }
+    return request("PUT", `/api/subscriptions/${id}`, body);
+  },
+  async deleteSubscription(id, userId) {
+    if (CONFIG.USE_MOCK) {
+      MockDB.data.subscriptions = MockDB.data.subscriptions.filter((s) => s.id !== Number(id));
+      MockDB.save();
+      return mockDelay(null);
+    }
+    return request("DELETE", `/api/subscriptions/${id}?userId=${userId}`);
+  },
+  async detectSubscriptions(accountId, userId) {
+    if (CONFIG.USE_MOCK) return mockDelay(mockDetect(Number(accountId), Number(userId)));
+    return request("GET", `/api/subscriptions/detect?accountId=${accountId}&userId=${userId}`);
+  },
+  async confirmSubscription(body) {
+    if (CONFIG.USE_MOCK) {
+      const found = mockDetect(body.accountId, body.userId).find((c) => c.merchantName === body.merchantName);
+      if (!found) throw new ApiError("반복 결제 후보를 찾을 수 없어요.", 404);
+      return Api.createSubscription({ userId: body.userId, serviceName: found.merchantName, price: found.averageAmount, nextPaymentDate: found.nextExpectedPaymentDate, billingCycle: "MONTHLY" });
+    }
+    return request("POST", "/api/subscriptions/confirm", body);
+  },
+  async rejectSubscription(body) {
+    if (CONFIG.USE_MOCK) {
+      MockDB.data.rejectedSubscriptions.push({ userId: body.userId, accountId: body.accountId, merchantName: body.merchantName });
+      MockDB.save();
+      return mockDelay(null);
+    }
+    return request("POST", "/api/subscriptions/reject", body);
+  },
+
+  // 결제수단
+  async listPaymentMethods(userId) {
+    if (CONFIG.USE_MOCK) return mockDelay(MockDB.data.paymentMethods.filter((p) => p.userId === Number(userId)));
+    return request("GET", `/api/payment-methods/user/${userId}`);
+  },
+  async createPaymentMethod(body) {
+    if (CONFIG.USE_MOCK) {
+      mockFind("users", body.userId);
+      const pm = { id: MockDB.nextId("paymentMethods"), ...body };
+      MockDB.data.paymentMethods.push(pm);
+      MockDB.save();
+      return mockDelay(pm);
+    }
+    return request("POST", "/api/payment-methods", body);
+  },
+  async updatePaymentMethod(id, body) {
+    if (CONFIG.USE_MOCK) {
+      const pm = mockFind("paymentMethods", id);
+      Object.assign(pm, { cardName: body.cardName, cardType: body.cardType });
+      MockDB.save();
+      return mockDelay(pm);
+    }
+    return request("PUT", `/api/payment-methods/${id}`, body);
+  },
+  async deletePaymentMethod(id) {
+    if (CONFIG.USE_MOCK) {
+      MockDB.data.paymentMethods = MockDB.data.paymentMethods.filter((p) => p.id !== Number(id));
+      MockDB.data.cardBenefits = MockDB.data.cardBenefits.filter((b) => b.paymentMethodId !== Number(id));
+      MockDB.save();
+      return mockDelay(null);
+    }
+    return request("DELETE", `/api/payment-methods/${id}`);
+  },
+
+  // 카드 혜택
+  async listCardBenefits(paymentMethodId) {
+    if (CONFIG.USE_MOCK) return mockDelay(MockDB.data.cardBenefits.filter((b) => b.paymentMethodId === Number(paymentMethodId)));
+    return request("GET", `/api/card-benefits/payment-method/${paymentMethodId}`);
+  },
+  async createCardBenefit(body) {
+    if (CONFIG.USE_MOCK) {
+      mockFind("paymentMethods", body.paymentMethodId);
+      const benefit = { id: MockDB.nextId("cardBenefits"), ...body, benefitValue: Number(body.benefitValue) };
+      MockDB.data.cardBenefits.push(benefit);
+      MockDB.save();
+      return mockDelay(benefit);
+    }
+    return request("POST", "/api/card-benefits", body);
+  },
+  async updateCardBenefit(id, body) {
+    if (CONFIG.USE_MOCK) {
+      const benefit = mockFind("cardBenefits", id);
+      Object.assign(benefit, body, { benefitValue: Number(body.benefitValue) });
+      MockDB.save();
+      return mockDelay(benefit);
+    }
+    return request("PUT", `/api/card-benefits/${id}`, body);
+  },
+  async deleteCardBenefit(id) {
+    if (CONFIG.USE_MOCK) {
+      MockDB.data.cardBenefits = MockDB.data.cardBenefits.filter((b) => b.id !== Number(id));
+      MockDB.save();
+      return mockDelay(null);
+    }
+    return request("DELETE", `/api/card-benefits/${id}`);
+  },
 };
+
+// 같은 곳에 비슷한 금액으로 3번 이상, 25~35일 간격이면 구독 후보
+function mockDetect(accountId, userId) {
+  const subscribed = new Set(MockDB.data.subscriptions.filter((s) => s.userId === userId).map((s) => s.serviceName));
+  const rejected = new Set(MockDB.data.rejectedSubscriptions.filter((r) => r.userId === userId && r.accountId === accountId).map((r) => r.merchantName));
+  const groups = new Map();
+  for (const t of MockDB.data.transactions) {
+    if (t.accountId !== accountId || t.type !== "EXPENSE" || !t.merchantName) continue;
+    if (!groups.has(t.merchantName)) groups.set(t.merchantName, []);
+    groups.get(t.merchantName).push(t);
+  }
+  const found = [];
+  for (const [merchantName, list] of groups) {
+    if (list.length < 3 || subscribed.has(merchantName) || rejected.has(merchantName)) continue;
+    list.sort((a, b) => a.transactionDate.localeCompare(b.transactionDate));
+    const average = list.reduce((s, t) => s + Number(t.amount), 0) / list.length;
+    if (list.some((t) => Math.abs(t.amount - average) > average * 0.1)) continue;
+    const gaps = list.slice(1).map((t, i) => daysBetween(list[i].transactionDate, t.transactionDate));
+    const interval = Math.round(gaps.reduce((s, g) => s + g, 0) / gaps.length);
+    if (interval < 25 || interval > 35) continue;
+    const last = list[list.length - 1].transactionDate;
+    const [y, m, d] = last.split("-").map(Number);
+    found.push({
+      merchantName,
+      averageAmount: Math.round(average),
+      paymentCount: list.length,
+      averageIntervalDays: interval,
+      lastPaymentDate: last,
+      nextExpectedPaymentDate: isoOf(new Date(y, m - 1, d + interval)),
+    });
+  }
+  return found.sort((a, b) => a.nextExpectedPaymentDate.localeCompare(b.nextExpectedPaymentDate));
+}

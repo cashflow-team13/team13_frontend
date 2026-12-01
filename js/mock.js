@@ -67,7 +67,25 @@ const MockDB = (() => {
         { id: 1, userId: 1, serviceName: "넷플릭스", price: 17000, nextPaymentDate: isoDaysLater(8), billingCycle: "MONTHLY" },
         { id: 2, userId: 1, serviceName: "유튜브 프리미엄", price: 10900, nextPaymentDate: isoDaysLater(12), billingCycle: "MONTHLY" },
       ],
-      nextId: { users: 3, accounts: 4, transactions: id, subscriptions: 3 },
+      paymentMethods: [
+        { id: 1, userId: 1, cardName: "생활 할인 카드", cardType: "CREDIT" },
+        { id: 2, userId: 1, cardName: "카페 적립 체크카드", cardType: "CHECK" },
+        { id: 3, userId: 1, cardName: "쇼핑 포인트 카드", cardType: "CREDIT" },
+        { id: 4, userId: 2, cardName: "기본 체크카드", cardType: "CHECK" },
+      ],
+      cardBenefits: [
+        { id: 1, paymentMethodId: 1, category: "식비", benefitType: "DISCOUNT", benefitValue: 5 },
+        { id: 2, paymentMethodId: 1, category: "교통", benefitType: "DISCOUNT", benefitValue: 10 },
+        { id: 3, paymentMethodId: 1, category: "통신", benefitType: "DISCOUNT", benefitValue: 5 },
+        { id: 4, paymentMethodId: 2, category: "카페", benefitType: "POINT", benefitValue: 20 },
+        { id: 5, paymentMethodId: 2, category: "식비", benefitType: "POINT", benefitValue: 2 },
+        { id: 6, paymentMethodId: 3, category: "쇼핑", benefitType: "POINT", benefitValue: 5 },
+        { id: 7, paymentMethodId: 3, category: "문화", benefitType: "DISCOUNT", benefitValue: 30 },
+        { id: 8, paymentMethodId: 3, category: "구독", benefitType: "DISCOUNT", benefitValue: 10 },
+        { id: 9, paymentMethodId: 4, category: "식비", benefitType: "DISCOUNT", benefitValue: 3 },
+      ],
+      rejectedSubscriptions: [],
+      nextId: { users: 3, accounts: 4, transactions: id, subscriptions: 3, paymentMethods: 5, cardBenefits: 10 },
     };
   }
 
@@ -76,6 +94,12 @@ const MockDB = (() => {
     db = JSON.parse(localStorage.getItem(KEY)) || seed();
   } catch (e) {
     db = seed();
+  }
+  // 예전에 저장된 데이터에 새 항목 채우기
+  const fresh = seed();
+  for (const key of ["paymentMethods", "cardBenefits", "rejectedSubscriptions"]) {
+    if (!db[key]) db[key] = fresh[key];
+    if (db.nextId[key] === undefined && fresh.nextId[key] !== undefined) db.nextId[key] = fresh.nextId[key];
   }
 
   function save() {
