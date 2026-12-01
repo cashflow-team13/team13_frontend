@@ -28,11 +28,10 @@ const MENU = [
     { href: "transactions.html", label: "거래 내역", icon: "ledger" },
     { href: "forecast.html", label: "잔액 예측", icon: "trend" },
   ]},
-  // 규철 담당 화면, 만들어지면 href 넣기
   { title: "구독·결제", items: [
-    { href: null, label: "구독 관리" },
-    { href: null, label: "결제수단·혜택" },
-    { href: null, label: "결제수단 추천" },
+    { href: "subscriptions.html", label: "구독 관리", icon: "repeat" },
+    { href: "payment-methods.html", label: "결제수단·혜택", icon: "card" },
+    { href: "recommend.html", label: "결제수단 추천", icon: "spark" },
   ]},
 ];
 
@@ -108,6 +107,10 @@ function todayIso() {
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
   return d.toISOString().slice(0, 10);
 }
+
+const CARD_TYPE = { CREDIT: "신용카드", CHECK: "체크카드" };
+const BENEFIT_TYPE = { DISCOUNT: "할인", POINT: "적립" };
+const CYCLE = { MONTHLY: "매월", YEARLY: "매년" };
 
 // 조사 붙이기
 function josa(word, withFinal, withoutFinal) {
