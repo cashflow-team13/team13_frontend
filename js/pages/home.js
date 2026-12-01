@@ -146,21 +146,24 @@ async function renderAccounts(current, f, low, expenses) {
 }
 
 function renderRecent(tx, account) {
-  const list = [...tx].sort((a, b) => b.transactionDate.localeCompare(a.transactionDate) || b.id - a.id).slice(0, 5);
+  const list = [...tx].sort(byNewest).slice(0, 5);
   if (!list.length) {
     $("recent").innerHTML = emptyHtml("아직 거래가 없어요", "거래를 기록하면 여기에 나와요.", `<a class="btn primary" href="transactions.html?accountId=${account.id}&new=1">거래 기록</a>`);
     return;
   }
+  const after = balancesAfter(account, list);
   const rows = list.map((t) => {
     const isIn = t.type === "INCOME";
+    const categoryAndAccount = esc([t.category, account.accountName].filter(Boolean).join(" · "));
     return `<div class="table-row">
       <span class="num">${t.transactionDate.replaceAll("-", ".")}</span>
       <span class="name">${esc(t.merchantName || (isIn ? "입금" : "출금"))}</span>
-      <span>${esc([t.category, account.accountName].filter(Boolean).join(" · "))}</span>
+      <span class="recent-category" title="${categoryAndAccount}">${categoryAndAccount}</span>
       <span class="r num ${isIn ? "in" : ""}">${isIn ? "+" : "-"}${won(t.amount)}</span>
+      <span class="r num after">${won(after.get(t.id))}</span>
     </div>`;
   }).join("");
-  $("recent").innerHTML = `<div class="recent"><div class="table-head"><span>날짜</span><span>내용</span><span>분류·계좌</span><span class="r">금액</span></div>${rows}</div>`;
+  $("recent").innerHTML = `<div class="recent"><div class="table-head"><span>날짜</span><span>내용</span><span>분류·계좌</span><span class="r">금액</span><span class="r">거래 후 잔액</span></div>${rows}</div>`;
 }
 
 $("f-account").onchange = update;

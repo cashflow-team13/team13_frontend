@@ -7,7 +7,6 @@ const params = new URLSearchParams(location.search);
 let typeFilter = ["INCOME", "EXPENSE"].includes(params.get("type")) ? params.get("type") : "";
 
 const accountOf = (id) => accounts.find((a) => a.id === id);
-const byNewest = (a, b) => b.transactionDate.localeCompare(a.transactionDate) || b.id - a.id;
 
 async function init() {
   $("tx-list").innerHTML = loadingHtml();
@@ -49,17 +48,6 @@ function syncUrl() {
   if ($("f-month").value) q.set("month", $("f-month").value);
   if ($("f-search").value.trim()) q.set("q", $("f-search").value.trim());
   history.replaceState(null, "", `transactions.html${q.toString() ? "?" + q : ""}`);
-}
-
-// 거래 후 잔액
-function balancesAfter(account, list) {
-  const map = new Map();
-  let bal = Number(account.balance);
-  for (const t of [...list].sort(byNewest)) {
-    map.set(t.id, bal);
-    bal -= t.type === "INCOME" ? Number(t.amount) : -Number(t.amount);
-  }
-  return map;
 }
 
 function filtered() {

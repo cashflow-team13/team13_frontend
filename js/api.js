@@ -27,6 +27,20 @@ async function request(method, path, body) {
   return data;
 }
 
+const byNewest = (a, b) => b.transactionDate.localeCompare(a.transactionDate) || b.id - a.id;
+
+// 현재 잔액에서 최근 거래를 거꾸로 되돌려 거래 직후 잔액을 구한다.
+function balancesAfter(account, list) {
+  const balances = new Map();
+  let balance = Number(account.balance);
+  for (const transaction of [...list].sort(byNewest)) {
+    balances.set(transaction.id, balance);
+    const amount = Number(transaction.amount);
+    balance -= transaction.type === "INCOME" ? amount : -amount;
+  }
+  return balances;
+}
+
 // 가짜 데이터
 function mockFind(table, id) {
   const row = MockDB.data[table].find((r) => r.id === Number(id));

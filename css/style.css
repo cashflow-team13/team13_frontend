@@ -54,14 +54,14 @@ svg.icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-w
 
 .page { max-width: 1260px; margin: 0 auto; padding: 28px 32px 64px; display: flex; flex-direction: column; gap: 24px; }
 .page-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.page-head h1 { color: var(--strong); font-size: 28px; font-weight: 400; line-height: 36px; letter-spacing: -0.7px; }
+.page-head h1 { color: var(--strong); font-size: 28px; font-weight: 700; line-height: 36px; letter-spacing: -0.7px; }
 .page-head .sub { margin-top: 4px; font-size: 13px; }
 .panel, .card, .forecast-hero, .planner-main, .accounts-rail { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; }
 .row-half { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 24px; align-items: start; }
 .top-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 24px; align-items: start; }
 .planner-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
-.head h2 { color: var(--ink); font-size: 15px; font-weight: 400; line-height: 24px; }
+.head h2 { color: var(--ink); font-size: 15px; font-weight: 600; line-height: 24px; }
 .head .count, .count { display: inline-block; margin-left: 7px; font-size: 12px; font-weight: 500; }
 .section-note { margin-top: 3px; font-size: 12px; }
 .more { display: inline-flex; align-items: center; font-size: 13px; white-space: nowrap; transition: color .16s; }
@@ -97,7 +97,7 @@ select.pill { height: 30px; padding: 0 30px 0 12px; border: 1px solid var(--line
 
 .forecast-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
 .forecast-label { font-size: 13px; }
-.forecast-amount { margin-top: 4px; color: var(--strong); font-size: 28px; font-weight: 400; line-height: 36px; letter-spacing: -0.8px; }
+.forecast-amount { margin-top: 4px; color: var(--strong); font-size: 28px; font-weight: 700; line-height: 36px; letter-spacing: -0.8px; }
 .forecast-amount.warn-text { color: var(--strong); }
 .forecast-date { text-align: right; }
 .forecast-date strong { display: block; color: var(--cash); font-size: 15px; font-weight: 500; }
@@ -109,7 +109,7 @@ select.pill { height: 30px; padding: 0 30px 0 12px; border: 1px solid var(--line
 .strip > div { min-width: 0; padding-right: 16px; }
 .strip > div + div { padding-left: 16px; border-left: 1px solid var(--line); }
 .strip .k { font-size: 12px; }
-.strip .v { margin-top: 4px; color: var(--strong); font-size: 18px; font-weight: 500; white-space: nowrap; }
+.strip .v { margin-top: 4px; color: var(--strong); font-size: 18px; font-weight: 600; white-space: nowrap; }
 .strip .v.in { color: var(--deposit); }
 .strip .v.warn-text { color: var(--warn); }
 .forecast-hero .chart { margin-top: 20px; }
@@ -120,7 +120,7 @@ select.pill { height: 30px; padding: 0 30px 0 12px; border: 1px solid var(--line
 
 .account-total { padding: 4px 0 18px; }
 .account-total .k { font-size: 12px; }
-.account-total strong { display: block; margin-top: 5px; color: var(--strong); font-size: 25px; font-weight: 400; letter-spacing: -0.6px; }
+.account-total strong { display: block; margin-top: 5px; color: var(--strong); font-size: 25px; font-weight: 700; letter-spacing: -0.6px; }
 .accounts-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0 0; margin-top: 14px; border-top: 1px solid var(--line); font-size: 13px; }
 .accounts-bottom + .accounts-bottom { margin-top: 0; border-top: 0; padding-top: 10px; }
 .accounts-bottom strong { font-weight: 500; }
@@ -201,8 +201,12 @@ li:hover .actions, li:focus-within .actions { opacity: 1; }
 .table-row.risk .after { color: var(--warn); }
 .table-row.payday { margin: 0 -12px; padding: 0 12px; background: var(--deposit-soft); box-shadow: inset 2px 0 var(--deposit); }
 .table-row.payday .r { color: var(--deposit); }
-.schedule { --cols: 140px minmax(0, 1fr) 120px 160px 170px; }
-.recent { --cols: 112px minmax(0, 1fr) 200px 150px; }
+.recent-category { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.panel.compact-ledger { --cols: 140px minmax(0, 1fr) 120px 160px 170px; padding-block: 15px; }
+.compact-ledger .head { margin-bottom: 10px; }
+.compact-ledger .table-head { min-height: 28px; }
+.compact-ledger .table-row { min-height: 40px; }
+.compact-ledger .table-row .r:not(.after) { font-weight: 600; }
 
 .txs { --cols: minmax(0, 1fr) 200px 140px; }
 .txs.has-bal { --cols: minmax(0, 1fr) 200px 140px 150px; }
@@ -254,3 +258,45 @@ li:hover .actions, li:focus-within .actions { opacity: 1; }
 .top-grid .acc .bal { grid-row: 1 / 3; grid-column: 2; }
 .page-head .toolbar { margin: 0; padding: 0; border: 0; }
 .panel > .strip:first-child { margin: 0 0 16px; padding: 0 0 16px; border-top: 0; border-bottom: 1px solid var(--line); }
+
+@media (max-width: 1179px) {
+  .home-view { min-width: 0; }
+  .home-view .page { padding-inline: 24px; }
+  .home-view .top-grid { grid-template-columns: minmax(0, 1.55fr) minmax(235px, 1fr); gap: 16px; }
+  .home-view .chart { overflow: hidden; }
+  .panel.compact-ledger { --cols: 88px minmax(0, 1fr) minmax(86px, .7fr) minmax(90px, .7fr) minmax(112px, .85fr); }
+  .compact-ledger .table-head, .compact-ledger .table-row { column-gap: 12px; }
+}
+
+@media (max-width: 820px) {
+  .home-view { padding-left: 0; }
+  .home-view .nav { position: static; width: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  .home-view .nav-in { height: auto; padding: 6px 16px 12px; }
+  .home-view .links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .home-view .nav-group { padding-block: 8px; }
+  .home-view .mode { padding-top: 8px; }
+}
+
+@media (max-width: 640px) {
+  .home-view .page { padding: 20px 12px 36px; gap: 16px; }
+  .home-view .page-head { flex-wrap: wrap; gap: 10px; }
+  .home-view .top-grid { grid-template-columns: 1fr; }
+  .home-view .panel { padding-inline: 12px; }
+  .home-view .forecast-main { gap: 12px; }
+  .home-view .forecast-amount { font-size: 24px; }
+  .home-view .forecast-foot { flex-wrap: wrap; gap: 6px; }
+  .home-view .strip > div { padding-inline: 6px; }
+  .home-view .strip > div:first-child { padding-left: 0; }
+  .home-view .strip .v { font-size: 14px; white-space: normal; overflow-wrap: anywhere; }
+  .panel.compact-ledger { --cols: minmax(0, 1fr) minmax(74px, .72fr) minmax(90px, .84fr); }
+  .compact-ledger .table-head, .compact-ledger .table-row { column-gap: 8px; }
+  .compact-ledger .table-head > :is(:first-child, :nth-child(3)) { display: none; }
+  .compact-ledger .table-row { grid-template-areas: "name amount balance" "date date category"; row-gap: 2px; padding-block: 6px; }
+  .compact-ledger .table-row > :first-child { grid-area: date; font-size: 12px; }
+  .compact-ledger .table-row > :nth-child(2) { grid-area: name; }
+  .compact-ledger .table-row > :nth-child(3) { grid-area: category; text-align: right; font-size: 12px; }
+  .compact-ledger .table-row > :nth-child(4) { grid-area: amount; }
+  .compact-ledger .table-row > :nth-child(5) { grid-area: balance; }
+  .compact-ledger .table-row .r { white-space: normal; overflow-wrap: anywhere; }
+  .compact-ledger .table-row.risk, .compact-ledger .table-row.payday { margin-inline: -6px; padding-inline: 6px; }
+}
