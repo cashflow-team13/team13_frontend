@@ -36,17 +36,16 @@
       </form>
     </section>
 
-    <div class="planner-grid">
-      <section class="planner-main">
-        <div class="head"><div><h2>날짜별 예상 잔액</h2><p class="section-note">일정을 누적해 하루하루의 남는 돈까지 계산했어요.</p></div><span class="count num" id="ev-count"></span></div>
-        <div id="calendar"></div>
-        <p class="note forecast-note">최근 90일 거래로 계산했어요. 매달 비슷한 날 비슷한 금액이 오간 거래는 그 날짜에 반영하고, 나머지 지출은 하루 평균 <b class="num" id="daily">-</b>씩 쓴다고 봤어요.</p>
-      </section>
-      <section class="accounts-rail">
-        <div class="head"><h2>계좌별 상태</h2><a class="more" href="accounts.html">계좌 관리</a></div>
-        <ul class="list" id="accounts"></ul>
-      </section>
-    </div>
+    <section class="panel">
+      <div class="head"><h2>계좌별 상태</h2><a class="more" href="accounts.html">계좌 관리</a></div>
+      <ul class="list cards-grid" id="accounts"></ul>
+    </section>
+
+    <section class="panel">
+      <div class="head"><div><h2>날짜별 예상 잔액</h2><p class="section-note">일정을 누적해 하루하루의 남는 돈까지 계산했어요.</p></div><span class="count num" id="ev-count"></span></div>
+      <div id="calendar"></div>
+      <p class="note forecast-note">최근 90일 거래로 계산했어요. 매달 비슷한 날 비슷한 금액이 오간 거래는 그 날짜에 반영하고, 나머지 지출은 하루 평균 <b class="num" id="daily">-</b>씩 쓴다고 봤어요.</p>
+    </section>
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
