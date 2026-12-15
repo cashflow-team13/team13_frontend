@@ -323,6 +323,12 @@ const Api = {
     return request("DELETE", `/api/card-benefits/${id}`);
   },
 
+  // 카드 추천
+  async recommendCards(userId) {
+    if (CONFIG.USE_MOCK) return mockDelay(mockRecommend(Number(userId)));
+    return request("GET", `/api/card-recommendations/user/${userId}`);
+  },
+
 };
 
 // 같은 곳에 비슷한 금액으로 3번 이상, 25~35일 간격이면 구독 후보
@@ -361,4 +367,41 @@ function mockDetect(accountId, userId) {
 function mockPaymentMethod(body) {
   const product = mockFind("cardProducts", body.cardProductId);
   return { userId: Number(body.userId), cardProductId: product.id, cardName: product.cardName, cardType: product.cardType };
+}
+
+// 최근 30일 지출 분류와 카드 상품 혜택을 맞춰 본다
+function mockRecommend(userId) {
+  mockFind("users", userId);
+  const endDate = todayIso();
+  const accountIds = new Set(MockDB.data.accounts.filter((a) => a.userId === userId).map((a) => a.id));
+  const spending = {};
+  let totalSpending = 0;
+  for (const t of MockDB.data.transactions) {
+    if (!accountIds.has(t.accountId) || t.type !== "EXPENSE") continue;
+    const age = daysBetween(t.transactionDate, endDate);
+    if (age < 0 || age > 29) continue;
+    const code = categoryCode(t.category);
+    spending[code] = (spending[code] || 0) + Number(t.amount);
+    totalSpending += Number(t.amount);
+  }
+  const recommendations = [];
+  for (const card of MockDB.data.cardProducts) {
+    const benefits = MockDB.data.productBenefits.filter((b) => b.cardProductId === card.id && b.category !== "OTHER" && spending[b.category]);
+    if (!benefits.length) continue;
+    const categories = [...new Set(benefits.map((b) => b.category))];
+    const matched = categories.reduce((s, c) => s + spending[c], 0);
+    const illustrativeBenefit = categories.reduce((s, c) => s + spending[c] * Math.max(...benefits.filter((b) => b.category === c).map((b) => b.benefitRate)), 0);
+    recommendations.push({
+      cardId: card.id, cardCompany: card.cardCompany, cardName: card.cardName, cardType: card.cardType,
+      matchScore: Math.round(matched / totalSpending * 10000) / 100,
+      illustrativeBenefit: Math.round(illustrativeBenefit * 100) / 100,
+      matchedCategories: categories,
+      matchedBenefits: benefits.map((b) => ({ category: b.category, benefitType: b.benefitType, benefitRate: b.benefitRate, evidence: b.evidence, verificationStatus: b.verificationStatus })),
+      sourceUrl: card.sourceUrl, lastCollectedAt: card.lastCollectedAt, verificationStatus: "UNVERIFIED_CANDIDATE",
+    });
+  }
+  recommendations.sort((a, b) => b.illustrativeBenefit - a.illustrativeBenefit || b.matchScore - a.matchScore || a.cardId - b.cardId);
+  const start = new Date();
+  start.setDate(start.getDate() - 29);
+  return { userId, startDate: isoOf(start), endDate, totalSpending, spendingByCategory: spending, recommendations: recommendations.slice(0, 5) };
 }

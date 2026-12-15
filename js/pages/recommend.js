@@ -3,15 +3,15 @@
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 let users = [];
-let accounts = [];
 
 const userId = () => Number($("f-user").value);
+const percent = (rate) => `${+(Number(rate) * 100).toFixed(1)}%`;
+const benefitText = (b) => `${BENEFIT_TYPE[b.benefitType] || esc(b.benefitType)} ${percent(b.benefitRate)}`;
 
 async function init() {
   $("recs").innerHTML = loadingHtml();
   try {
-    accounts = await Api.listAccounts();
-    users = await Api.usersOf(accounts);
+    users = await Api.usersOf(await Api.listAccounts());
   } catch (e) {
     $("recs").innerHTML = errorHtml(e);
     return;
@@ -28,110 +28,72 @@ async function init() {
 
 async function update() {
   history.replaceState(null, "", `recommend.html?userId=${userId()}`);
-  for (const id of ["verdict", "plan", "single"]) $(id).innerHTML = "";
+  for (const id of ["verdict", "plan", "spending"]) $(id).innerHTML = "";
   $("recs").innerHTML = loadingHtml();
   try {
-    const mine = accounts.filter((a) => a.userId === userId());
-    const [txLists, cards] = await Promise.all([
-      Promise.all(mine.map((a) => Api.listTransactions(a.id))),
-      Api.listPaymentMethods(userId()),
-    ]);
-    const benefitLists = await Promise.all(cards.map((c) => Api.listCardBenefits(c.id)));
-    render(txLists.flat(), cards, benefitLists);
+    const [result, mine] = await Promise.all([Api.recommendCards(userId()), Api.listPaymentMethods(userId()).catch(() => [])]);
+    render(result, new Set(mine.map((p) => p.cardProductId)));
   } catch (e) {
     $("recs").innerHTML = errorHtml(e);
   }
 }
 
-// 분류별 지출에 가장 큰 혜택을 주는 카드
-function recommend(transactions, cards, benefitLists) {
-  const today = todayIso();
-  const spend = new Map();
-  for (const t of transactions) {
-    if (t.type !== "EXPENSE" || !t.category || daysBetween(t.transactionDate, today) > 90) continue;
-    spend.set(t.category, (spend.get(t.category) || 0) + Number(t.amount));
+function render(result, owned) {
+  renderSpending(result);
+  const cards = result.recommendations || [];
+  if (!Number(result.totalSpending)) {
+    $("verdict").innerHTML = emptyHtml("최근 30일 지출이 없어요", "거래를 기록하면 지출에 맞는 카드를 추천해 드려요.", '<a class="btn primary" href="transactions.html">거래 기록</a>');
+    $("recs").innerHTML = "";
+    return;
   }
-  return [...spend].map(([category, total]) => {
-    let best = null;
-    cards.forEach((card, i) => {
-      for (const b of benefitLists[i].filter((x) => x.category === category)) {
-        const value = total * Number(b.benefitValue) / 100;
-        if (!best || value > best.value) best = { card, benefit: b, value };
-      }
-    });
-    return { category, total, best, monthly: best ? Math.round(best.value / 3) : 0 };
-  }).sort((a, b) => b.monthly - a.monthly || b.total - a.total);
-}
-
-// 카드 하나로 모든 지출을 냈을 때 한 달 혜택
-function singleCard(rows, cards, benefitLists) {
-  return cards.map((card, i) => {
-    const total = rows.reduce((sum, r) => {
-      const rates = benefitLists[i].filter((b) => b.category === r.category).map((b) => Number(b.benefitValue));
-      return sum + (rates.length ? r.total * Math.max(...rates) / 100 : 0);
-    }, 0);
-    return { card, monthly: Math.round(total / 3) };
-  }).sort((a, b) => b.monthly - a.monthly);
-}
-
-function render(transactions, cards, benefitLists) {
   if (!cards.length) {
-    $("verdict").innerHTML = emptyHtml("등록된 카드가 없어요", "카드와 혜택을 등록하면 지출에 맞는 카드를 추천해 드려요.", '<a class="btn primary" href="payment-methods.html">카드 등록하기</a>');
+    $("verdict").innerHTML = emptyHtml("지출에 맞는 카드를 찾지 못했어요", "모아 둔 카드 혜택 중 최근 지출 분류와 맞는 것이 없어요.");
     $("recs").innerHTML = "";
     return;
   }
-  const rows = recommend(transactions, cards, benefitLists);
-  if (!rows.length) {
-    $("verdict").innerHTML = emptyHtml("최근 90일 지출이 없어요", "거래를 기록하면 분류별로 맞는 카드를 추천해 드려요.");
-    $("recs").innerHTML = "";
-    return;
-  }
-  const matched = rows.filter((r) => r.best);
-  const unmatched = rows.filter((r) => !r.best);
-  const totalMonthly = matched.reduce((s, r) => s + r.monthly, 0);
-  const singles = singleCard(rows, cards, benefitLists);
-  const bestSingle = singles[0];
-  const gain = totalMonthly - bestSingle.monthly;
 
+  const ownedMark = (c) => (owned.has(c.cardId) ? ' <span class="dday">내 카드</span>' : "");
+  const top = cards[0];
   $("verdict").innerHTML = `
-    <p class="forecast-label">추천대로 나눠 쓰면 한 달 예상 혜택</p>
-    <p class="forecast-amount num in">${won(totalMonthly)}</p>
-    <p class="hero-note num">1년이면 약 ${won(totalMonthly * 12)}${gain > 0 ? ` · 카드 한 장만 쓸 때보다 한 달 <strong class="in">${won(gain)}</strong> 더` : ""}</p>`;
+    <p class="forecast-label">가장 잘 맞는 카드로 한 달 예상 혜택</p>
+    <p class="forecast-amount num in">${won(top.illustrativeBenefit)}</p>
+    <p class="hero-note">${esc(top.cardCompany)} ${esc(top.cardName)}${ownedMark(top)} · 1년이면 약 <span class="num">${won(Number(top.illustrativeBenefit) * 12)}</span></p>`;
 
-  const plan = new Map();
-  for (const r of matched) {
-    const id = r.best.card.id;
-    if (!plan.has(id)) plan.set(id, { card: r.best.card, items: [], monthly: 0 });
-    plan.get(id).items.push(r);
-    plan.get(id).monthly += r.monthly;
-  }
-  $("plan").innerHTML = [...plan.values()].sort((a, b) => b.monthly - a.monthly).map((p) => `
+  $("plan").innerHTML = cards.map((c) => `
     <div class="plan-row">
-      <div class="plan-card"><span class="name">${esc(p.card.cardName)}</span><span class="r num in">한 달 ${won(p.monthly)}</span></div>
-      <div class="chips">${p.items.map((r) => `<span class="chip">${esc(r.category)} <b>${BENEFIT_TYPE[r.best.benefit.benefitType] || ""} ${Number(r.best.benefit.benefitValue)}%</b></span>`).join("")}</div>
-    </div>`).join("") + (unmatched.length ? `<p class="note plan-note">${unmatched.map((r) => esc(r.category)).join(", ")}은 보유 카드에 맞는 혜택이 없어요.</p>` : "");
+      <div class="plan-card"><span class="name">${esc(c.cardCompany)} ${esc(c.cardName)}${ownedMark(c)}</span><span class="r num in">한 달 ${won(c.illustrativeBenefit)}</span></div>
+      <div class="plan-meta">${CARD_TYPE[c.cardType] ? `${CARD_TYPE[c.cardType]} · ` : ""}최근 지출의 <span class="num">${+Number(c.matchScore).toFixed(1)}%</span>가 혜택 분류${/^https?:\/\//.test(c.sourceUrl || "") ? ` · <a class="more" href="${esc(c.sourceUrl)}" target="_blank" rel="noopener noreferrer">카드사 안내</a>` : ""}</div>
+      <div class="chips">${c.matchedBenefits.map((b) => `<span class="chip">${esc(categoryLabel(b.category))} <b>${benefitText(b)}</b></span>`).join("")}</div>
+    </div>`).join("");
 
-  const max = Math.max(totalMonthly, ...singles.map((s) => s.monthly), 1);
-  $("single").innerHTML = singles.map((s, i) => `
-    <div class="single-row">
-      <div class="single-top"><span class="name">${esc(s.card.cardName)}${i === 0 ? ' <span class="dday">한 장이면 이 카드</span>' : ""}</span><span class="num">${won(s.monthly)}</span></div>
-      <span class="bar ${i === 0 ? "" : "dim"}"><i style="width:${Math.round(s.monthly / max * 100)}%"></i></span>
-    </div>`).join("") + `<div class="single-row total"><div class="single-top"><span class="name">추천대로 나눠 쓰기</span><span class="num in">${won(totalMonthly)}</span></div><span class="bar mint"><i style="width:${Math.round(totalMonthly / max * 100)}%"></i></span></div>`;
-
-  const maxSpend = Math.max(...matched.map((r) => r.total), 1);
-  const row = (r) => `<div class="table-row">
-      <span class="name">${esc(r.category)}</span>
-      <span class="share">${r.best ? `<span class="bar"><i style="width:${Math.round(r.total / maxSpend * 100)}%"></i></span>` : ""}</span>
-      <span class="r num">${won(r.total)}</span>
-      <span>${r.best ? esc(r.best.card.cardName) : "맞는 혜택 없음"}</span>
-      <span>${r.best ? `${BENEFIT_TYPE[r.best.benefit.benefitType] || esc(r.best.benefit.benefitType)} ${Number(r.best.benefit.benefitValue)}%` : "-"}</span>
-      <span class="r num ${r.monthly ? "in" : ""}">${r.monthly ? won(r.monthly) : "-"}</span>
-    </div>`;
+  const spend = result.spendingByCategory || {};
+  const rows = cards.flatMap((c) => c.matchedBenefits.map((b, i) => `<div class="table-row">
+      <span class="name">${i === 0 ? esc(c.cardName) : ""}</span>
+      <span>${esc(categoryLabel(b.category))}</span>
+      <span>${benefitText(b)}</span>
+      <span class="evidence" title="${esc(b.evidence || "")}">${esc(b.evidence || "-")}</span>
+      <span class="r num">${won(spend[b.category] || 0)}</span>
+      <span class="r num in">${won(Number(spend[b.category] || 0) * Number(b.benefitRate))}</span>
+    </div>`)).join("");
   $("recs").innerHTML = `<div class="recs">
-    <div class="table-head"><span>분류</span><span>최근 90일 지출</span><span></span><span>추천 카드</span><span>혜택</span><span class="r">한 달 예상 혜택</span></div>
-    ${matched.map(row).join("")}
-    ${unmatched.length ? `<div class="group-label">보유 카드에 맞는 혜택이 없는 지출</div>${unmatched.map(row).join("")}` : ""}
+    <div class="table-head"><span>카드</span><span>분류</span><span>혜택</span><span>카드사 안내 문구</span><span class="r">30일 지출</span><span class="r">예상 혜택</span></div>
+    ${rows}
   </div>`;
+}
+
+function renderSpending(result) {
+  const entries = Object.entries(result.spendingByCategory || {}).map(([k, v]) => [k, Number(v)]).sort((a, b) => b[1] - a[1]);
+  $("period").textContent = result.startDate ? `${shortDate(result.startDate)}부터 ${shortDate(result.endDate)}까지` : "";
+  if (!entries.length) {
+    $("spending").innerHTML = "";
+    return;
+  }
+  const max = entries[0][1] || 1;
+  $("spending").innerHTML = entries.map(([code, amount]) => `
+    <div class="single-row">
+      <div class="single-top"><span class="name">${esc(categoryLabel(code))}</span><span class="num">${won(amount)}</span></div>
+      <span class="bar ${code === "OTHER" ? "dim" : ""}"><i style="width:${Math.round(amount / max * 100)}%"></i></span>
+    </div>`).join("") + `<div class="single-row total"><div class="single-top"><span class="name">합계</span><span class="num">${won(result.totalSpending)}</span></div></div>`;
 }
 
 $("f-user").onchange = update;

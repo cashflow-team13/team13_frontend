@@ -13,30 +13,28 @@
 <body class="fill-page">
   <main class="page" id="main">
     <div class="page-head">
-      <div><h1>결제수단 추천</h1><p class="sub">최근 90일 지출에 맞는 카드</p></div>
+      <div><h1>결제수단 추천</h1><p class="sub">최근 30일 지출에 맞는 카드</p></div>
       <div class="tools">
         <label class="sr" for="f-user">사용자</label>
         <select class="pill" id="f-user"></select>
-        <a class="btn" href="payment-methods.html">카드 혜택 관리</a>
+        <a class="btn" href="payment-methods.html">내 카드 관리</a>
       </div>
     </div>
-
     <div class="top-grid">
       <section class="panel">
         <div id="verdict"></div>
-        <div class="head list-head"><h2>이렇게 나눠 쓰세요</h2></div>
+        <div class="head list-head"><h2>추천 카드</h2></div>
         <div id="plan"></div>
       </section>
       <section class="panel">
-        <div class="head"><div><h2>카드 한 장만 쓴다면</h2><p class="section-note">같은 지출을 카드 하나로 냈을 때 한 달 혜택</p></div></div>
-        <div id="single"></div>
+        <div class="head"><div><h2>최근 30일 지출</h2><p class="section-note num" id="period"></p></div></div>
+        <div id="spending"></div>
       </section>
     </div>
-
     <section class="panel compact-ledger">
-      <div class="head"><h2>분류별 자세히</h2></div>
+      <div class="head"><h2>혜택 근거</h2></div>
       <div id="recs"></div>
-      <p class="note forecast-note">최근 90일 거래와 등록한 카드 혜택으로 계산했어요. 1년 금액은 한 달 금액에 12를 곱했어요. 할인과 적립은 같은 비율로 비교했고, 카드별 한도와 실적 조건은 넣지 않았어요.</p>
+      <p class="note forecast-note">카드사 공식 안내에서 모은 혜택으로 계산한 참고 금액이에요. 분류별 지출에 혜택 비율을 곱했고, 전월 실적이나 한도 같은 조건은 넣지 않았어요. 신청하기 전에 카드사 안내를 꼭 확인해 주세요.</p>
     </section>
   </main>
 

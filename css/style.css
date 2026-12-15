@@ -308,10 +308,9 @@ li:hover .actions, li:focus-within .actions { opacity: 1; }
 .subs { --cols: minmax(0, 1fr) 110px 160px 150px 120px; }
 .cands { --cols: minmax(0, 1fr) 90px 100px 150px 140px 150px; }
 .benefits { --cols: minmax(0, 1fr) 90px 160px 80px 110px; }
-.recs { --cols: 100px minmax(0, 1fr) 130px 180px 100px 140px; }
+.recs { --cols: minmax(0, 1fr) 80px 110px minmax(0, 1.3fr) 120px 110px; }
 .list .card-row { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; cursor: pointer; }
 .list .card-row .actions { grid-row: 1 / 3; grid-column: 2; }
-.recs .table-head > :nth-child(4), .recs .table-row > :nth-child(4) { padding-left: 24px; }
 .group-label { padding: 18px 0 8px; border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 500; }
 
 .fill-page .row-half { align-items: stretch; }
@@ -335,8 +334,6 @@ li:hover .actions, li:focus-within .actions { opacity: 1; }
 .bar.mint i { background: var(--deposit); }
 .share .num { width: 38px; text-align: right; font-size: 12px; }
 .subs { --cols: minmax(0, 1fr) 90px 170px 200px 130px 110px; }
-.recs .table-row.payday .r { color: var(--strong); }
-.recs .table-row.payday .r.in { color: var(--deposit); }
 
 .forecast-amount.in { color: var(--deposit); }
 .hero-note strong { font-weight: 600; }
@@ -348,6 +345,8 @@ li:hover .actions, li:focus-within .actions { opacity: 1; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .chip { padding: 3px 10px; border-radius: 9999px; background: var(--sunk); font-size: 12px; }
 .chip b { margin-left: 2px; color: var(--cash); font-weight: 600; }
+.plan-meta { margin-top: 4px; font-size: 12px; }
+.evidence { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .plan-note { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
 .single-row { padding: 10px 0; }
 .single-top { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-size: 13px; }
