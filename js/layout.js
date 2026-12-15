@@ -158,10 +158,10 @@ function openForm({ title, fields, submitLabel = "저장", onSubmit }) {
       <div class="dialog-body fields">
         ${fields.map((f) => `
           <div class="field">
-            <label for="f-${f.name}">${esc(f.label)}</label>
+            <label for="d-${f.name}">${esc(f.label)}</label>
             ${f.type === "select"
-              ? `<select id="f-${f.name}" name="${f.name}">${f.options.map((o) => `<option value="${esc(o.value)}" ${String(o.value) === String(f.value) ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select>`
-              : `<input id="f-${f.name}" name="${f.name}" type="${f.type || "text"}" value="${esc(f.value ?? "")}"
+              ? `<select id="d-${f.name}" name="${f.name}">${f.options.map((o) => `<option value="${esc(o.value)}" ${String(o.value) === String(f.value) ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select>`
+              : `<input id="d-${f.name}" name="${f.name}" type="${f.type || "text"}" value="${esc(f.value ?? "")}"
                    ${f.step ? `step="${f.step}"` : ""} ${f.min !== undefined ? `min="${f.min}"` : ""}
                    ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ""} ${f.type === "number" ? 'inputmode="numeric"' : ""}>`}
             <div class="err" data-for="${f.name}"></div>
