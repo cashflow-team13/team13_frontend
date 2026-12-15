@@ -329,6 +329,23 @@ const Api = {
     return request("GET", `/api/card-recommendations/user/${userId}`);
   },
 
+  // 30일 잔액 예측, 사용자의 모든 계좌 합산
+  async getForecast(userId) {
+    if (CONFIG.USE_MOCK) return mockDelay(mockForecast(Number(userId)));
+    return request("GET", `/api/forecasts/${userId}`);
+  },
+  async getBalanceAlert(userId, minimumBalance) {
+    if (CONFIG.USE_MOCK) {
+      const f = mockForecast(Number(userId));
+      const risk = f.dailyForecasts.find((d) => d.predictedBalance <= minimumBalance);
+      return mockDelay({
+        userId: Number(userId), minimumBalance, lowBalanceRisk: Boolean(risk),
+        firstRiskDate: risk ? risk.date : null, predictedBalanceAtRisk: risk ? risk.predictedBalance : null,
+        alertMessage: risk ? "잔액 부족 위험이 있습니다." : "향후 30일 동안 잔액 부족 위험이 없습니다.",
+      });
+    }
+    return request("GET", `/api/forecasts/${userId}/alerts?minimumBalance=${minimumBalance}`);
+  },
 };
 
 // 같은 곳에 비슷한 금액으로 3번 이상, 25~35일 간격이면 구독 후보
@@ -404,4 +421,57 @@ function mockRecommend(userId) {
   const start = new Date();
   start.setDate(start.getDate() - 29);
   return { userId, startDate: isoOf(start), endDate, totalSpending, spendingByCategory: spending, recommendations: recommendations.slice(0, 5) };
+}
+
+// 계좌별 예측을 더해 사용자 전체 30일 예측을 만든다
+function mockForecast(userId) {
+  const accounts = MockDB.data.accounts.filter((a) => a.userId === userId);
+  if (!accounts.length) throw new ApiError("등록된 계좌가 없습니다.", 400);
+  const subscriptions = MockDB.data.subscriptions.filter((s) => s.userId === userId);
+  const forecasts = accounts.map((account, i) => buildForecast({
+    account,
+    transactions: MockDB.data.transactions.filter((t) => t.accountId === account.id),
+    subscriptions: i === 0 ? subscriptions : [],
+    days: 30,
+  }));
+  const totals = {};
+  const dailyForecasts = [];
+  for (let i = 1; i <= 30; i++) {
+    const date = forecasts[0].points[i].date;
+    const byCategory = {};
+    let income = 0;
+    for (const f of forecasts) {
+      for (const [code, amount] of Object.entries(f.dailyByCategory)) byCategory[code] = (byCategory[code] || 0) + amount;
+      for (const e of f.events.filter((ev) => ev.date === date)) {
+        if (e.type === "INCOME") income += e.amount;
+        else {
+          const code = categoryCode(e.category);
+          byCategory[code] = (byCategory[code] || 0) + e.amount;
+        }
+      }
+    }
+    for (const code of Object.keys(byCategory)) {
+      byCategory[code] = Math.round(byCategory[code]);
+      totals[code] = (totals[code] || 0) + byCategory[code];
+    }
+    dailyForecasts.push({
+      date,
+      predictedIncome: income,
+      predictedExpense: Object.values(byCategory).reduce((s, v) => s + v, 0),
+      predictedBalance: Math.round(forecasts.reduce((s, f) => s + f.points[i].balance, 0)),
+      predictedExpenseByCategory: byCategory,
+    });
+  }
+  const currentBalance = accounts.reduce((s, a) => s + Number(a.balance), 0);
+  return {
+    userId,
+    startDate: forecasts[0].points[0].date,
+    endDate: dailyForecasts[29].date,
+    currentBalance,
+    totalPredictedIncome: dailyForecasts.reduce((s, d) => s + d.predictedIncome, 0),
+    totalPredictedExpense: dailyForecasts.reduce((s, d) => s + d.predictedExpense, 0),
+    endingBalance: dailyForecasts[29].predictedBalance,
+    dailyForecasts,
+    totalPredictedExpenseByCategory: totals,
+  };
 }

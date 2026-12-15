@@ -1,4 +1,4 @@
-// 잔액 예측 계산, 백엔드 예측 API 생기면 교체
+// 잔액 예측 계산, 홈 화면과 가짜 데이터 예측에 쓴다
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const LOOKBACK_DAYS = 90;
@@ -77,10 +77,14 @@ function buildForecast({ account, transactions, subscriptions = [], days = 30, t
   }
 
   // 나머지 지출 하루 평균
-  const irregular = recent
-    .filter((t) => t.type === "EXPENSE" && !recurringIds.has(t.id))
-    .reduce((s, t) => s + Number(t.amount), 0);
+  const irregularList = recent.filter((t) => t.type === "EXPENSE" && !recurringIds.has(t.id));
+  const irregular = irregularList.reduce((s, t) => s + Number(t.amount), 0);
   const dailySpend = irregular / LOOKBACK_DAYS;
+  const dailyByCategory = {};
+  for (const t of irregularList) {
+    const code = categoryCode(t.category);
+    dailyByCategory[code] = (dailyByCategory[code] || 0) + Number(t.amount) / LOOKBACK_DAYS;
+  }
 
   // 아직 안 들어간 구독
   for (const s of subscriptions) {
@@ -119,7 +123,7 @@ function buildForecast({ account, transactions, subscriptions = [], days = 30, t
   if (minBalance < 0) level = "crit";
   else if (minBalance < threshold) level = "warn";
 
-  return { points, events, dailySpend, minBalance, minDate, firstBelowDate, endBalance: balance, level, threshold };
+  return { points, events, dailySpend, dailyByCategory, minBalance, minDate, firstBelowDate, endBalance: balance, level, threshold };
 }
 
 const LEVEL_TEXT = { good: "안정", warn: "주의", crit: "위험" };
@@ -145,19 +149,10 @@ function riskMessage(f, accountName) {
   };
 }
 
-function noticeHtml(f, accountName, link) {
-  const m = riskMessage(f, accountName);
-  return `<div class="notice ${f.level}" role="${f.level === "good" ? "status" : "alert"}">
-    ${icon(LEVEL_ICON[f.level])}
-    <div style="flex:1;min-width:0"><strong>${esc(m.title)}</strong><p>${esc(m.body)}</p></div>
-    ${link ? `<a class="more" href="${link}">예측 보기</a>` : ""}
-  </div>`;
-}
-
 // 일정 구분
 function eventKind(ev) {
   if (ev.type === "INCOME") return /급여|월급/.test(ev.category + ev.name) ? "급여" : "입금";
-  if (ev.source === "구독" || ev.category === "구독") return "구독";
+  if (ev.source === "구독" || categoryCode(ev.category) === "SUBSCRIPTION") return "구독";
   return "고정지출";
 }
 
