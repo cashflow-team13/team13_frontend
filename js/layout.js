@@ -109,8 +109,33 @@ function todayIso() {
 }
 
 const CARD_TYPE = { CREDIT: "신용카드", CHECK: "체크카드" };
-const BENEFIT_TYPE = { DISCOUNT: "할인", POINT: "적립" };
+const BENEFIT_TYPE = { DISCOUNT: "할인", POINT: "적립", CASHBACK: "캐시백" };
 const CYCLE = { MONTHLY: "매월", YEARLY: "매년" };
+
+// 백엔드 분류 코드
+const CATEGORY = {
+  FOOD: "식비", CAFE: "카페", TRANSPORT: "교통", SHOPPING: "쇼핑", CONVENIENCE: "편의점", MART: "마트",
+  SUBSCRIPTION: "구독", TELECOM: "통신", GAS: "주유", MEDICAL: "의료", ENTERTAINMENT: "문화", OTHER: "기타",
+};
+const CATEGORY_ALIAS = {
+  CAFE: ["커피"], FOOD: ["음식", "음식점", "외식", "배달"], TRANSPORT: ["교통비", "대중교통", "택시"],
+  SHOPPING: ["의류", "온라인쇼핑"], MART: ["장보기"], SUBSCRIPTION: ["구독료", "OTT"], TELECOM: ["통신비", "통신요금"],
+  GAS: ["주유비"], MEDICAL: ["병원", "약국"], ENTERTAINMENT: ["문화생활", "영화", "여가"],
+};
+
+// 거래 분류(한글 또는 코드)를 혜택 분류 코드로
+function categoryCode(category) {
+  const value = String(category || "").trim();
+  const upper = value.toUpperCase();
+  for (const [code, label] of Object.entries(CATEGORY)) {
+    if (upper === code || value === label || (CATEGORY_ALIAS[code] || []).includes(upper) || (CATEGORY_ALIAS[code] || []).includes(value)) return code;
+  }
+  return "OTHER";
+}
+
+function categoryLabel(category) {
+  return CATEGORY[category] || category || "기타";
+}
 
 // 조사 붙이기
 function josa(word, withFinal, withoutFinal) {

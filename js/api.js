@@ -251,7 +251,13 @@ const Api = {
     return request("POST", "/api/subscriptions/reject", body);
   },
 
-  // 결제수단
+  // 카드 상품
+  async listCardProducts() {
+    if (CONFIG.USE_MOCK) return mockDelay(MockDB.data.cardProducts);
+    return request("GET", "/api/card-products");
+  },
+
+  // 결제수단, 카드 이름과 종류는 카드 상품에서 가져온다
   async listPaymentMethods(userId) {
     if (CONFIG.USE_MOCK) return mockDelay(MockDB.data.paymentMethods.filter((p) => p.userId === Number(userId)));
     return request("GET", `/api/payment-methods/user/${userId}`);
@@ -259,7 +265,7 @@ const Api = {
   async createPaymentMethod(body) {
     if (CONFIG.USE_MOCK) {
       mockFind("users", body.userId);
-      const pm = { id: MockDB.nextId("paymentMethods"), ...body };
+      const pm = { id: MockDB.nextId("paymentMethods"), ...mockPaymentMethod(body) };
       MockDB.data.paymentMethods.push(pm);
       MockDB.save();
       return mockDelay(pm);
@@ -269,7 +275,7 @@ const Api = {
   async updatePaymentMethod(id, body) {
     if (CONFIG.USE_MOCK) {
       const pm = mockFind("paymentMethods", id);
-      Object.assign(pm, { cardName: body.cardName, cardType: body.cardType });
+      Object.assign(pm, mockPaymentMethod(body));
       MockDB.save();
       return mockDelay(pm);
     }
@@ -278,21 +284,20 @@ const Api = {
   async deletePaymentMethod(id) {
     if (CONFIG.USE_MOCK) {
       MockDB.data.paymentMethods = MockDB.data.paymentMethods.filter((p) => p.id !== Number(id));
-      MockDB.data.cardBenefits = MockDB.data.cardBenefits.filter((b) => b.paymentMethodId !== Number(id));
       MockDB.save();
       return mockDelay(null);
     }
     return request("DELETE", `/api/payment-methods/${id}`);
   },
 
-  // 카드 혜택
-  async listCardBenefits(paymentMethodId) {
-    if (CONFIG.USE_MOCK) return mockDelay(MockDB.data.cardBenefits.filter((b) => b.paymentMethodId === Number(paymentMethodId)));
-    return request("GET", `/api/card-benefits/payment-method/${paymentMethodId}`);
+  // 카드 혜택, 카드 상품 기준
+  async listCardBenefits(cardProductId) {
+    if (CONFIG.USE_MOCK) return mockDelay(MockDB.data.cardBenefits.filter((b) => b.cardProductId === Number(cardProductId)));
+    return request("GET", `/api/card-benefits/card-product/${cardProductId}`);
   },
   async createCardBenefit(body) {
     if (CONFIG.USE_MOCK) {
-      mockFind("paymentMethods", body.paymentMethodId);
+      mockFind("cardProducts", body.cardProductId);
       const benefit = { id: MockDB.nextId("cardBenefits"), ...body, benefitValue: Number(body.benefitValue) };
       MockDB.data.cardBenefits.push(benefit);
       MockDB.save();
@@ -317,6 +322,7 @@ const Api = {
     }
     return request("DELETE", `/api/card-benefits/${id}`);
   },
+
 };
 
 // 같은 곳에 비슷한 금액으로 3번 이상, 25~35일 간격이면 구독 후보
@@ -350,4 +356,9 @@ function mockDetect(accountId, userId) {
     });
   }
   return found.sort((a, b) => a.nextExpectedPaymentDate.localeCompare(b.nextExpectedPaymentDate));
+}
+
+function mockPaymentMethod(body) {
+  const product = mockFind("cardProducts", body.cardProductId);
+  return { userId: Number(body.userId), cardProductId: product.id, cardName: product.cardName, cardType: product.cardType };
 }

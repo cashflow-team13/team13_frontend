@@ -1,7 +1,7 @@
 // 가짜 데이터, 초기화는 콘솔에서 MockDB.reset()
 
 const MockDB = (() => {
-  const KEY = "cashflow-mock-v4";
+  const KEY = "cashflow-mock-v5";
 
   function isoDaysAgo(n) {
     const d = new Date();
@@ -48,6 +48,24 @@ const MockDB = (() => {
     add(2, 20, "INCOME", 300000, "저축", "자동이체 입금");
     add(2, 50, "INCOME", 300000, "저축", "자동이체 입금");
 
+    const product = (id, cardCompany, cardName, cardType) => ({
+      id, cardCompany, cardName, cardType, sourceUrl: null, benefitText: null,
+      lastCollectedAt: `${isoDaysAgo(1)}T03:00:00`, lastChangedAt: null, lastVerifiedAt: null, verificationStatus: "PENDING",
+    });
+    const benefitRows = [
+      [1, "FOOD", "DISCOUNT", 5, "음식점 5% 할인"], [1, "TRANSPORT", "DISCOUNT", 10, "대중교통 10% 할인"], [1, "TELECOM", "DISCOUNT", 5, "통신요금 5% 할인"],
+      [2, "CAFE", "POINT", 20, "커피전문점 20% 적립"], [2, "FOOD", "POINT", 2, "음식점 2% 적립"],
+      [3, "SHOPPING", "POINT", 5, "온라인쇼핑 5% 적립"], [3, "ENTERTAINMENT", "DISCOUNT", 30, "영화 30% 할인"], [3, "SUBSCRIPTION", "DISCOUNT", 10, "OTT 10% 할인"],
+      [4, "FOOD", "DISCOUNT", 3, "음식점 3% 할인"],
+      [5, "SUBSCRIPTION", "CASHBACK", 20, "OTT 20% 캐시백"], [5, "CAFE", "DISCOUNT", 10, "커피전문점 10% 할인"],
+      [6, "TRANSPORT", "DISCOUNT", 10, "대중교통 10% 할인"], [6, "TELECOM", "DISCOUNT", 10, "통신요금 10% 할인"],
+    ];
+    const cardBenefits = benefitRows.map(([cardProductId, category, benefitType, benefitValue], i) => ({ id: i + 1, cardProductId, category, benefitType, benefitValue }));
+    const productBenefits = benefitRows.map(([cardProductId, category, benefitType, value, evidence], i) => ({
+      id: i + 1, cardProductId, category, benefitType, benefitRate: value / 100,
+      benefitLimit: null, minimumSpending: null, verificationStatus: "PENDING", evidence,
+    }));
+
     const balanceOf = (accountId, opening) => transactions
       .filter((t) => t.accountId === accountId)
       .reduce((b, t) => b + (t.type === "INCOME" ? t.amount : -t.amount), opening);
@@ -67,25 +85,24 @@ const MockDB = (() => {
         { id: 1, userId: 1, serviceName: "넷플릭스", price: 17000, nextPaymentDate: isoDaysLater(8), billingCycle: "MONTHLY" },
         { id: 2, userId: 1, serviceName: "유튜브 프리미엄", price: 10900, nextPaymentDate: isoDaysLater(12), billingCycle: "MONTHLY" },
       ],
+      cardProducts: [
+        product(1, "가나카드", "생활 할인 카드", "CREDIT"),
+        product(2, "다라카드", "카페 적립 체크카드", "CHECK"),
+        product(3, "마바카드", "쇼핑 포인트 카드", "CREDIT"),
+        product(4, "가나카드", "기본 체크카드", "CHECK"),
+        product(5, "다라카드", "구독 캐시백 카드", "CREDIT"),
+        product(6, "마바카드", "교통 통신 할인 카드", "CREDIT"),
+      ],
       paymentMethods: [
-        { id: 1, userId: 1, cardName: "생활 할인 카드", cardType: "CREDIT" },
-        { id: 2, userId: 1, cardName: "카페 적립 체크카드", cardType: "CHECK" },
-        { id: 3, userId: 1, cardName: "쇼핑 포인트 카드", cardType: "CREDIT" },
-        { id: 4, userId: 2, cardName: "기본 체크카드", cardType: "CHECK" },
+        { id: 1, userId: 1, cardProductId: 1, cardName: "생활 할인 카드", cardType: "CREDIT" },
+        { id: 2, userId: 1, cardProductId: 2, cardName: "카페 적립 체크카드", cardType: "CHECK" },
+        { id: 3, userId: 1, cardProductId: 3, cardName: "쇼핑 포인트 카드", cardType: "CREDIT" },
+        { id: 4, userId: 2, cardProductId: 4, cardName: "기본 체크카드", cardType: "CHECK" },
       ],
-      cardBenefits: [
-        { id: 1, paymentMethodId: 1, category: "식비", benefitType: "DISCOUNT", benefitValue: 5 },
-        { id: 2, paymentMethodId: 1, category: "교통", benefitType: "DISCOUNT", benefitValue: 10 },
-        { id: 3, paymentMethodId: 1, category: "통신", benefitType: "DISCOUNT", benefitValue: 5 },
-        { id: 4, paymentMethodId: 2, category: "카페", benefitType: "POINT", benefitValue: 20 },
-        { id: 5, paymentMethodId: 2, category: "식비", benefitType: "POINT", benefitValue: 2 },
-        { id: 6, paymentMethodId: 3, category: "쇼핑", benefitType: "POINT", benefitValue: 5 },
-        { id: 7, paymentMethodId: 3, category: "문화", benefitType: "DISCOUNT", benefitValue: 30 },
-        { id: 8, paymentMethodId: 3, category: "구독", benefitType: "DISCOUNT", benefitValue: 10 },
-        { id: 9, paymentMethodId: 4, category: "식비", benefitType: "DISCOUNT", benefitValue: 3 },
-      ],
+      cardBenefits,
+      productBenefits,
       rejectedSubscriptions: [],
-      nextId: { users: 3, accounts: 4, transactions: id, subscriptions: 3, paymentMethods: 5, cardBenefits: 10 },
+      nextId: { users: 3, accounts: 4, transactions: id, subscriptions: 3, cardProducts: 7, paymentMethods: 5, cardBenefits: cardBenefits.length + 1 },
     };
   }
 
@@ -97,7 +114,7 @@ const MockDB = (() => {
   }
   // 예전에 저장된 데이터에 새 항목 채우기
   const fresh = seed();
-  for (const key of ["paymentMethods", "cardBenefits", "rejectedSubscriptions"]) {
+  for (const key of ["cardProducts", "paymentMethods", "cardBenefits", "productBenefits", "rejectedSubscriptions"]) {
     if (!db[key]) db[key] = fresh[key];
     if (db.nextId[key] === undefined && fresh.nextId[key] !== undefined) db.nextId[key] = fresh.nextId[key];
   }

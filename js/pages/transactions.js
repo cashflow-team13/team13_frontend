@@ -56,7 +56,7 @@ function filtered() {
   return transactions
     .filter((t) => !typeFilter || t.type === typeFilter)
     .filter((t) => !month || t.transactionDate.startsWith(month))
-    .filter((t) => !q || `${t.merchantName || ""} ${t.category || ""}`.toLowerCase().includes(q))
+    .filter((t) => !q || `${t.merchantName || ""} ${t.category || ""} ${t.category ? categoryLabel(t.category) : ""}`.toLowerCase().includes(q))
     .sort(byNewest);
 }
 
@@ -92,7 +92,7 @@ function render() {
     }
     const isIn = t.type === "INCOME";
     const acc = accountOf(t.accountId);
-    const sub = [t.category, account ? "" : acc && acc.accountName].filter(Boolean).join(", ");
+    const sub = [t.category && categoryLabel(t.category), account ? "" : acc && acc.accountName].filter(Boolean).join(", ");
     html += `<li><div class="row tx" data-id="${t.id}">
       <span class="name">${esc(t.merchantName || (isIn ? "입금" : "출금"))}</span>
       <span class="meta cat">${esc(sub)}</span>

@@ -154,7 +154,7 @@ function renderRecent(tx, account) {
   const after = balancesAfter(account, list);
   const rows = list.map((t) => {
     const isIn = t.type === "INCOME";
-    const categoryAndAccount = esc([t.category, account.accountName].filter(Boolean).join(" · "));
+    const categoryAndAccount = esc([t.category && categoryLabel(t.category), account.accountName].filter(Boolean).join(" · "));
     return `<div class="table-row">
       <span class="num">${t.transactionDate.replaceAll("-", ".")}</span>
       <span class="name">${esc(t.merchantName || (isIn ? "입금" : "출금"))}</span>
